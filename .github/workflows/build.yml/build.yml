@@ -1,0 +1,35 @@
+
+name: Build Phone Kinbo APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract Project
+        run: unzip -o Phone-Kinbo-Flutter-Project.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/phone_kinbo
+          flutter create --platforms=android --org com.phonekinbo .
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phone-Kinbo-APK
+          path: source/phone_kinbo/build/app/outputs/flutter-apk/app-release.apk
